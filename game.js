@@ -19,12 +19,13 @@
         "#######"
       ]
     },
-    // Level 2: Harder obstacles, corner traps, and multi-step routing
+    // Level 2: Harder obstacles, corner traps, and multi-step routing (60s countdown)
     {
       name: "Corner Trap",
-      hint: "Avoid pushing crates against dead-end corners without an escape.",
+      hint: "Avoid pushing crates against dead-end corners. Solve before time runs out!",
       maxUndos: 3,
       par: 12,
+      timeLimit: 60,
       map: [
         "########",
         "#..O...#",
@@ -219,6 +220,9 @@
   const hudMoves = document.getElementById("hudMoves");
   const hudPar = document.getElementById("hudPar");
   const hudCores = document.getElementById("hudCores");
+  const hudTimerDivider = document.getElementById("hudTimerDivider");
+  const hudTimerItem = document.getElementById("hudTimerItem");
+  const hudTimer = document.getElementById("hudTimer");
 
   const btnUndo = document.getElementById("btnUndo");
   const btnUndoBadge = document.getElementById("btnUndoBadge");
@@ -303,6 +307,9 @@
   let bonusUndosCollected = 0;
   let history = [];
   let won = false;
+  let timedOut = false;
+  let timeLeft = null;
+  let timerInterval = null;
   let prevGatesOpen = true;
 
   // Visual interpolation & VFX
@@ -390,6 +397,26 @@
     floatTexts = [];
     moves = 0;
     won = false;
+    timedOut = false;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timeLeft = typeof lvl.timeLimit === "number" ? lvl.timeLimit : null;
+    if (timeLeft !== null) {
+      timerInterval = setInterval(() => {
+        if (won || timedOut || isAnyModalOpen()) return;
+        timeLeft = Math.max(0, timeLeft - 1);
+        updateHud();
+        if (timeLeft === 0) {
+          timedOut = true;
+          clearInterval(timerInterval);
+          timerInterval = null;
+          sound.blocked();
+          showToast("Time's up! Press R to retry", "warn");
+        }
+      }, 1000);
+    }
     // Fixed number of undo opportunities per level (e.g. 3 rewinds in early sectors)
     undosLeft = lvl.maxUndos;
     maxUndosForDisplay = lvl.maxUndos;
@@ -462,7 +489,7 @@
    * pushing a crate if present and updating cracked tiles, crystals, and gates.
    */
   function tryMove(dx, dy) {
-    if (won || isAnyModalOpen()) return;
+    if (won || timedOut || isAnyModalOpen()) return;
 
     const nx = player.x + dx;
     const ny = player.y + dy;
@@ -617,6 +644,10 @@
     if (!allCovered) return;
 
     won = true;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
     sound.win();
     targets.forEach((t) => spawnParticles(t.x, t.y, "#10b981", 16, 3.0));
 
@@ -687,6 +718,16 @@
     hudMoves.textContent = String(moves);
     hudPar.textContent = String(lvl.par);
     hudCores.textContent = `${coveredCount} / ${targets.length}`;
+
+    if (timeLeft !== null) {
+      hudTimerDivider.style.display = "block";
+      hudTimerItem.style.display = "block";
+      hudTimer.textContent = `${timeLeft}s`;
+      hudTimer.style.color = timeLeft <= 10 ? "#f43f5e" : "";
+    } else {
+      hudTimerDivider.style.display = "none";
+      hudTimerItem.style.display = "none";
+    }
 
     btnPrevLevel.disabled = currentLevelIdx === 0;
     btnNextLevel.disabled = currentLevelIdx === LEVELS.length - 1;
