@@ -1182,6 +1182,7 @@
   });
 
   btnUndo.addEventListener("click", undoMove);
+  // Restart button resets current level, player position, timer, and undo count
   btnRestart.addEventListener("click", () => {
     loadLevel(currentLevelIdx);
     showToast("Sector restarted");
