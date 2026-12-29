@@ -556,6 +556,9 @@
     checkWin();
   }
 
+  /**
+   * Reverse the player's previous movement when triggered by the Undo button or Z key.
+   */
   function undoMove() {
     if (won || isAnyModalOpen()) return;
 
