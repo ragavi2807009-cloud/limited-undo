@@ -650,6 +650,7 @@
     hudLevelName.textContent = lvl.name;
     hudHint.textContent = lvl.hint;
 
+    // Update on-screen remaining undo counter, button badge, and visual pips
     hudUndoCount.textContent = String(undosLeft);
     btnUndoBadge.textContent = String(undosLeft);
 
