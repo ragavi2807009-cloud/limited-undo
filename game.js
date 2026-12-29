@@ -442,6 +442,10 @@
     };
   }
 
+  /**
+   * Move the player one grid cell at a time (dx, dy in {-1, 0, 1}),
+   * pushing a crate if present and updating cracked tiles, crystals, and gates.
+   */
   function tryMove(dx, dy) {
     if (won || isAnyModalOpen()) return;
 
