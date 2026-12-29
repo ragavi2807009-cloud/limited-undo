@@ -247,6 +247,7 @@
   const winMoves = document.getElementById("winMoves");
   const winPar = document.getElementById("winPar");
   const winUndosLeft = document.getElementById("winUndosLeft");
+  const winScore = document.getElementById("winScore");
   const btnWinReplay = document.getElementById("btnWinReplay");
   const btnWinNext = document.getElementById("btnWinNext");
 
@@ -656,10 +657,16 @@
     if (undosLeft > 0 || lvl.maxUndos === 0) stars = 2;
     if (moves <= lvl.par && undosLeft >= lvl.maxUndos) stars = 3;
 
+    const baseScore = 500;
+    const timeBonus = timeLeft !== null ? timeLeft * 10 : 0;
+    const undoBonus = undosLeft * 150;
+    const totalScore = baseScore + timeBonus + undoBonus;
+
     const prevRecord = progress.completed[currentLevelIdx];
     progress.completed[currentLevelIdx] = {
       stars: prevRecord ? Math.max(prevRecord.stars, stars) : stars,
-      bestMoves: prevRecord ? Math.min(prevRecord.bestMoves, moves) : moves
+      bestMoves: prevRecord ? Math.min(prevRecord.bestMoves, moves) : moves,
+      bestScore: prevRecord && prevRecord.bestScore ? Math.max(prevRecord.bestScore, totalScore) : totalScore
     };
     saveProgress(progress);
 
@@ -673,6 +680,7 @@
       winMoves.textContent = String(moves);
       winPar.textContent = String(lvl.par);
       winUndosLeft.textContent = String(undosLeft);
+      winScore.textContent = String(totalScore);
       btnWinNext.textContent = isFinal ? "Replay from Sector 01" : "Next Sector →";
       winModal.classList.remove("hidden");
     }, 320);
