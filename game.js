@@ -1282,6 +1282,7 @@
   }, { passive: true });
 
   window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("orientationchange", resizeCanvas);
 
   // Boot
   loadLevel(currentLevelIdx);
