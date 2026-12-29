@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Limited Undo — 2D Chrono Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">↺</div>
+        <div>
+          <h1 class="brand-title">LIMITED <span class="accent">UNDO</span></h1>
+          <p class="brand-sub">Think ahead. Every rewind costs a charge.</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnLevels" class="icon-btn" type="button" title="Select Level (L)">
+          <span class="btn-glyph">▦</span>
+          <span class="btn-text">Levels</span>
+        </button>
+        <button id="btnHelp" class="icon-btn" type="button" title="How to Play (?)">
+          <span class="btn-glyph">?</span>
+          <span class="btn-text">Guide</span>
+        </button>
+        <button id="btnSound" class="icon-btn" type="button" title="Toggle Sound (M)" aria-pressed="false">
+          <span id="soundGlyph" class="btn-glyph">🔊</span>
+          <span class="btn-text">Sound</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status HUD -->
+    <section class="hud-panel" aria-label="Level Status">
+      <div class="hud-block hud-level">
+        <span class="hud-label">SECTOR</span>
+        <div class="hud-value-row">
+          <span id="hudLevelNum" class="hud-badge">01 / 08</span>
+          <span id="hudLevelName" class="hud-level-name">First Calibration</span>
+        </div>
+        <p id="hudHint" class="hud-hint">Push energy crates onto glowing target pads.</p>
+      </div>
+
+      <div class="hud-block hud-undos" id="undoHudBlock">
+        <div class="hud-label-row">
+          <span class="hud-label">UNDO CHARGES</span>
+          <span id="hudUndoCount" class="hud-undo-num">3</span>
+        </div>
+        <div id="undoPips" class="undo-pips" aria-live="polite"></div>
+      </div>
+
+      <div class="hud-block hud-stats">
+        <div class="stat-item">
+          <span class="hud-label">MOVES</span>
+          <span id="hudMoves" class="stat-val">0</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="hud-label">PAR</span>
+          <span id="hudPar" class="stat-val">6</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="hud-label">CORES</span>
+          <span id="hudCores" class="stat-val">0 / 2</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Canvas Stage -->
+    <main class="stage-wrap">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas" width="640" height="440" aria-label="Limited Undo puzzle board"></canvas>
+        <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <!-- Controls Bar -->
+    <footer class="controls-bar">
+      <div class="action-controls">
+        <button id="btnUndo" class="action-btn btn-undo" type="button" title="Undo last move (Z / Backspace)">
+          <span class="action-icon">↺</span>
+          <span>Undo</span>
+          <kbd>Z</kbd>
+          <span id="btnUndoBadge" class="undo-badge">3</span>
+        </button>
+
+        <button id="btnRestart" class="action-btn btn-restart" type="button" title="Restart level (R)">
+          <span class="action-icon">⟳</span>
+          <span>Restart</span>
+          <kbd>R</kbd>
+        </button>
+      </div>
+
+      <!-- Compact D-Pad for touch / mouse -->
+      <div class="dpad" aria-label="Directional Controls">
+        <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="Move Up">▲</button>
+        <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="Move Left">◀</button>
+        <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="Move Down">▼</button>
+        <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="Move Right">▶</button>
+      </div>
+
+      <div class="nav-controls">
+        <button id="btnPrevLevel" class="action-btn btn-nav" type="button" title="Previous Level">‹ Prev</button>
+        <button id="btnNextLevel" class="action-btn btn-nav" type="button" title="Next Level">Next ›</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Level Complete Modal -->
+  <div id="winModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal-card win-card">
+      <div class="win-stars" id="winStars" aria-label="Rating">★★★</div>
+      <h2 id="winTitle" class="modal-title">SECTOR CALIBRATED</h2>
+      <p id="winSubtitle" class="modal-subtitle">All energy cores stabilized.</p>
+
+      <div class="win-metrics">
+        <div class="metric-box">
+          <span class="metric-label">MOVES</span>
+          <span id="winMoves" class="metric-value">0</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">PAR</span>
+          <span id="winPar" class="metric-value">0</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">UNDOS LEFT</span>
+          <span id="winUndosLeft" class="metric-value">0</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnWinReplay" class="action-btn btn-restart" type="button">Replay</button>
+        <button id="btnWinNext" class="action-btn btn-primary" type="button">Next Sector →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div id="levelsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+    <div class="modal-card levels-card">
+      <div class="modal-header">
+        <h2 id="levelsTitle" class="modal-title">SELECT SECTOR</h2>
+        <button id="btnCloseLevels" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="levelGrid" class="level-grid"></div>
+    </div>
+  </div>
+
+  <!-- How to Play / Guide Modal -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card help-card">
+      <div class="modal-header">
+        <h2 id="helpTitle" class="modal-title">CHRONO-LAB GUIDE</h2>
+        <button id="btnCloseHelp" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="guide-content">
+        <p class="guide-intro">
+          Push all <strong>Energy Crates</strong> onto <strong>Target Pads</strong>.
+          You only have a <strong>limited number of Undo charges</strong> per sector—if you run out and get stuck, press <kbd>R</kbd> to restart.
+        </p>
+
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="swatch swatch-crate"></span>
+            <div><strong>Crate</strong> — Push onto pads. Cannot be pulled.</div>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-target"></span>
+            <div><strong>Target Pad</strong> — Cover all pads to clear sector.</div>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-cracked"></span>
+            <div><strong>Cracked Tile</strong> — Collapses into a pit once stepped off.</div>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-crystal">◆</span>
+            <div><strong>Chrono Shard</strong> — Restores <strong>+1 Undo</strong> charge.</div>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-switch"></span>
+            <div><strong>Switch &amp; Gate</strong> — Hold switch down to open energy gates.</div>
+          </div>
+        </div>
+
+        <div class="shortcuts-row">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+          <span><kbd>Z</kbd> / <kbd>Backspace</kbd> Undo</span>
+          <span><kbd>R</kbd> Restart</span>
+          <span><kbd>M</kbd> Mute</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
