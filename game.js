@@ -568,6 +568,7 @@
       return;
     }
 
+    // Block undo when no rewinds remain and alert the player
     if (undosLeft <= 0) {
       sound.blocked();
       undoHudBlock.classList.remove("shake");
