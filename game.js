@@ -431,6 +431,9 @@
     updateHud();
   }
 
+  /**
+   * Record the current player position and board state before each move.
+   */
   function snapshotState() {
     return {
       player: { x: player.x, y: player.y },
