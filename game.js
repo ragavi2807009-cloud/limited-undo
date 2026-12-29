@@ -252,6 +252,10 @@
   const btnWinReplay = document.getElementById("btnWinReplay");
   const btnWinNext = document.getElementById("btnWinNext");
 
+  const loseModal = document.getElementById("loseModal");
+  const btnLoseRetry = document.getElementById("btnLoseRetry");
+  const btnLoseMenu = document.getElementById("btnLoseMenu");
+
   const levelsModal = document.getElementById("levelsModal");
   const levelGrid = document.getElementById("levelGrid");
   const btnCloseLevels = document.getElementById("btnCloseLevels");
@@ -416,6 +420,7 @@
           timerInterval = null;
           sound.blocked();
           showToast("Time's up! Press R to retry", "warn");
+          loseModal.classList.remove("hidden");
         }
       }, 1000);
     }
@@ -778,6 +783,7 @@
     return (
       !mainMenu.classList.contains("hidden") ||
       !winModal.classList.contains("hidden") ||
+      !loseModal.classList.contains("hidden") ||
       !levelsModal.classList.contains("hidden") ||
       !helpModal.classList.contains("hidden")
     );
@@ -785,6 +791,7 @@
 
   function closeAllModals() {
     winModal.classList.add("hidden");
+    loseModal.classList.add("hidden");
     levelsModal.classList.add("hidden");
     helpModal.classList.add("hidden");
   }
@@ -1239,6 +1246,12 @@
   btnWinNext.addEventListener("click", () => {
     const nextIdx = currentLevelIdx < LEVELS.length - 1 ? currentLevelIdx + 1 : 0;
     loadLevel(nextIdx);
+  });
+
+  btnLoseRetry.addEventListener("click", () => loadLevel(currentLevelIdx));
+  btnLoseMenu.addEventListener("click", () => {
+    closeAllModals();
+    mainMenu.classList.remove("hidden");
   });
 
   [winModal, levelsModal, helpModal].forEach((backdrop) => {
