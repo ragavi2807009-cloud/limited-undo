@@ -442,6 +442,14 @@
     };
   }
 
+  function isCellBlocked(x, y, gatesOpenNow, ignoreGateIfCrate = false) {
+    if (x < 0 || x >= gridW || y < 0 || y >= gridH) return true;
+    const tile = baseGrid[y][x];
+    if (tile === "#" || tile === " " || brokenSet.has(posKey(x, y))) return true;
+    if (tile === "G" && !gatesOpenNow && !ignoreGateIfCrate) return true;
+    return false;
+  }
+
   /**
    * Move the player one grid cell at a time (dx, dy in {-1, 0, 1}),
    * pushing a crate if present and updating cracked tiles, crystals, and gates.
@@ -453,50 +461,29 @@
     const ny = player.y + dy;
     facing = { dx, dy };
 
-    if (nx < 0 || nx >= gridW || ny < 0 || ny >= gridH) {
-      sound.blocked();
-      shakeTime = 0.14;
-      return;
-    }
-
-    const nTile = baseGrid[ny][nx];
-    const nKey = posKey(nx, ny);
     const gatesOpenNow = areGatesOpen();
     const crateAtDest = getCrateAt(nx, ny);
 
-    if (nTile === "#" || nTile === " " || brokenSet.has(nKey)) {
+    if (isCellBlocked(nx, ny, gatesOpenNow, Boolean(crateAtDest))) {
       sound.blocked();
       shakeTime = 0.14;
+      if (nx >= 0 && nx < gridW && ny >= 0 && ny < gridH && baseGrid[ny][nx] === "G" && !gatesOpenNow && !crateAtDest) {
+        showToast("Gate locked — hold the cyan switch down", "warn");
+      }
       return;
     }
 
-    if (nTile === "G" && !gatesOpenNow && !crateAtDest) {
-      sound.blocked();
-      shakeTime = 0.14;
-      showToast("Gate locked — hold the cyan switch down", "warn");
-      return;
-    }
-
+    const nKey = posKey(nx, ny);
     let pushedCrate = null;
     if (crateAtDest) {
       const bx = nx + dx;
       const by = ny + dy;
-      if (bx < 0 || bx >= gridW || by < 0 || by >= gridH) {
+      if (isCellBlocked(bx, by, gatesOpenNow) || getCrateAt(bx, by)) {
         sound.blocked();
         shakeTime = 0.14;
-        return;
-      }
-      const bTile = baseGrid[by][bx];
-      const bKey = posKey(bx, by);
-      if (bTile === "#" || bTile === " " || brokenSet.has(bKey) || getCrateAt(bx, by)) {
-        sound.blocked();
-        shakeTime = 0.14;
-        return;
-      }
-      if (bTile === "G" && !gatesOpenNow) {
-        sound.blocked();
-        shakeTime = 0.14;
-        showToast("Gate locked — cannot push crate through", "warn");
+        if (bx >= 0 && bx < gridW && by >= 0 && by < gridH && baseGrid[by][bx] === "G" && !gatesOpenNow) {
+          showToast("Gate locked — cannot push crate through", "warn");
+        }
         return;
       }
       pushedCrate = crateAtDest;
