@@ -4,6 +4,7 @@
   const STORAGE_KEY = "limited_undo_progress_v1";
 
   const LEVELS = [
+    // Level 1: Easy intro to movement, crates, destination pads, and 3 limited undos
     {
       name: "First Calibration",
       hint: "Push both crates onto the emerald target pads. You have 3 Undos.",
