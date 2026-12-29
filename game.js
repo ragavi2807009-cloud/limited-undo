@@ -598,6 +598,9 @@
     updateHud();
   }
 
+  /**
+   * Complete the puzzle when every destination tile (O) is covered by a crate.
+   */
   function checkWin() {
     const allCovered = targets.every((t) => crates.some((c) => c.x === t.x && c.y === t.y));
     if (!allCovered) return;
