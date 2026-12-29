@@ -224,9 +224,15 @@
   const btnPrevLevel = document.getElementById("btnPrevLevel");
   const btnNextLevel = document.getElementById("btnNextLevel");
   const btnLevels = document.getElementById("btnLevels");
+  const btnMenu = document.getElementById("btnMenu");
   const btnHelp = document.getElementById("btnHelp");
   const btnSound = document.getElementById("btnSound");
   const soundGlyph = document.getElementById("soundGlyph");
+
+  const mainMenu = document.getElementById("mainMenu");
+  const btnMenuPlay = document.getElementById("btnMenuPlay");
+  const btnMenuLevels = document.getElementById("btnMenuLevels");
+  const btnMenuInstructions = document.getElementById("btnMenuInstructions");
 
   const winModal = document.getElementById("winModal");
   const winStars = document.getElementById("winStars");
@@ -701,13 +707,17 @@
         <div class="level-tile-name">${lvl.name}</div>
         <div class="level-tile-meta">${bestText}</div>
       `;
-      btn.addEventListener("click", () => loadLevel(idx));
+      btn.addEventListener("click", () => {
+        mainMenu.classList.add("hidden");
+        loadLevel(idx);
+      });
       levelGrid.appendChild(btn);
     });
   }
 
   function isAnyModalOpen() {
     return (
+      !mainMenu.classList.contains("hidden") ||
       !winModal.classList.contains("hidden") ||
       !levelsModal.classList.contains("hidden") ||
       !helpModal.classList.contains("hidden")
@@ -1124,6 +1134,25 @@
 
   btnNextLevel.addEventListener("click", () => {
     if (currentLevelIdx < LEVELS.length - 1) loadLevel(currentLevelIdx + 1);
+  });
+
+  btnMenu.addEventListener("click", () => {
+    closeAllModals();
+    mainMenu.classList.remove("hidden");
+  });
+
+  btnMenuPlay.addEventListener("click", () => {
+    mainMenu.classList.add("hidden");
+    resizeCanvas();
+  });
+
+  btnMenuLevels.addEventListener("click", () => {
+    renderLevelSelect();
+    levelsModal.classList.remove("hidden");
+  });
+
+  btnMenuInstructions.addEventListener("click", () => {
+    helpModal.classList.remove("hidden");
   });
 
   btnLevels.addEventListener("click", () => {

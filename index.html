@@ -21,6 +21,10 @@
       </div>
 
       <div class="top-actions">
+        <button id="btnMenu" class="icon-btn" type="button" title="Main Menu">
+          <span class="btn-glyph">⌂</span>
+          <span class="btn-text">Menu</span>
+        </button>
         <button id="btnLevels" class="icon-btn" type="button" title="Select Level (L)">
           <span class="btn-glyph">▦</span>
           <span class="btn-text">Levels</span>
@@ -111,6 +115,20 @@
         <button id="btnNextLevel" class="action-btn btn-nav" type="button" title="Next Level">Next ›</button>
       </div>
     </footer>
+  </div>
+
+  <!-- Main Menu Overlay -->
+  <div id="mainMenu" class="modal-backdrop main-menu-backdrop" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="modal-card main-menu-card">
+      <div class="menu-logo" aria-hidden="true">↺</div>
+      <h2 id="menuTitle" class="menu-title">LIMITED <span class="accent">UNDO</span></h2>
+      <p class="menu-subtitle">2D Chrono-Logic Puzzle</p>
+      <div class="menu-actions">
+        <button id="btnMenuPlay" class="action-btn btn-primary menu-btn" type="button">▶ Play</button>
+        <button id="btnMenuLevels" class="action-btn menu-btn" type="button">▦ Level Selection</button>
+        <button id="btnMenuInstructions" class="action-btn menu-btn" type="button">? Instructions</button>
+      </div>
+    </div>
   </div>
 
   <!-- Level Complete Modal -->
