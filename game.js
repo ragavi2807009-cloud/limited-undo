@@ -387,6 +387,7 @@
     floatTexts = [];
     moves = 0;
     won = false;
+    // Fixed number of undo opportunities per level (e.g. 3 rewinds in early sectors)
     undosLeft = lvl.maxUndos;
     maxUndosForDisplay = lvl.maxUndos;
     bonusUndosCollected = 0;
