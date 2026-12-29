@@ -223,6 +223,7 @@
   const hudTimerDivider = document.getElementById("hudTimerDivider");
   const hudTimerItem = document.getElementById("hudTimerItem");
   const hudTimer = document.getElementById("hudTimer");
+  const hudScore = document.getElementById("hudScore");
 
   const btnUndo = document.getElementById("btnUndo");
   const btnUndoBadge = document.getElementById("btnUndoBadge");
@@ -736,6 +737,9 @@
       hudTimerDivider.style.display = "none";
       hudTimerItem.style.display = "none";
     }
+
+    const liveScore = 500 + (timeLeft !== null ? timeLeft * 10 : 0) + undosLeft * 150;
+    hudScore.textContent = String(liveScore);
 
     btnPrevLevel.disabled = currentLevelIdx === 0;
     btnNextLevel.disabled = currentLevelIdx === LEVELS.length - 1;
