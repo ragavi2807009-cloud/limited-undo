@@ -19,6 +19,7 @@
         "#######"
       ]
     },
+    // Level 2: Harder obstacles, corner traps, and multi-step routing
     {
       name: "Corner Trap",
       hint: "Avoid pushing crates against dead-end corners without an escape.",
