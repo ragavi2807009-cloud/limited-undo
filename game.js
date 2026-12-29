@@ -353,6 +353,7 @@
     });
   }
 
+  // Dynamic stage geometry: switches (S) toggle energy gates (G) open/closed
   function areGatesOpen(p = player, crateList = crates) {
     if (switches.length === 0) return true;
     return switches.every((sw) => {
